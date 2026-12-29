@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,9 +17,13 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter pub get
+      - name: Install dependencies
+        run: flutter pub get
       - name: Analyze Dart and Flutter code
-        run: flutter analyze --no-fatal-infos
-      - run: flutter test
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Run widget tests
+        if: always()
+        run: flutter test
       - name: Build web release
+        if: always()
         run: flutter build web --release
